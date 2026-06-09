@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synthesis — your health data, beautifully connected</title>
+<meta name="description" content="Whoop, Oura, Strava, your food log — automatically synthesized into what to actually do today.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #08090a; --surface: #14181b; --ink: #f3f5f4; --ink-soft: #aab2b8; --ink-faint: #6f787e;
+    --line: #242a2e; --accent: #1f7a52; --accent-strong: #279a64; --accent-soft: #15271d;
+    --amber: #d98e52; --amber-soft: #2a1c12; --blue-soft: #16222e;
+    --mint: #7dd3a8; --night: #15201b; --night-2: #1d2a23;
+    --display: "Fraunces", Georgia, serif; --sans: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", monospace;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 28px rgba(0,0,0,0.45);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 26px 0; }
+  .logo { font-family: var(--display); font-size: 1.35rem; font-weight: 600; letter-spacing: -0.01em; }
+  .logo span { color: var(--accent); }
+  .nav-cta { font-family: var(--sans); font-size: 0.92rem; font-weight: 600; color: var(--accent); text-decoration: none; padding: 9px 18px; border: 1px solid var(--accent); border-radius: 999px; transition: all .2s; }
+  .nav-cta:hover { background: var(--accent); color: #fff; }
+  .hero { text-align: center; padding: 72px 0 56px; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); display: inline-block; padding: 6px 14px; border-radius: 999px; margin-bottom: 26px; }
+  h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.5rem, 6vw, 4.4rem); line-height: 1.05; letter-spacing: -0.025em; margin-bottom: 24px; }
+  h1 em { font-style: italic; color: var(--accent); }
+  .hero-sub { font-size: clamp(1.05rem, 2vw, 1.28rem); color: var(--ink-soft); max-width: 600px; margin: 0 auto 38px; }
+  .capture { max-width: 480px; margin: 0 auto; }
+  form { display: flex; gap: 9px; }
+  input[type="email"] { flex: 1; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 11px; font-family: var(--sans); font-size: 15px; color: var(--ink); box-shadow: var(--shadow); transition: border-color .2s; }
+  input[type="email"]::placeholder { color: var(--ink-faint); }
+  input[type="email"]:focus { outline: none; border-color: var(--accent); }
+  button { padding: 14px 26px; background: var(--accent); color: #fff; border: none; border-radius: 11px; font-family: var(--sans); font-weight: 600; font-size: 15px; cursor: pointer; white-space: nowrap; transition: transform .15s, background .2s; }
+  button:hover { transform: translateY(-1px); background: var(--accent-strong); }
+  .capture-note { font-size: 12.5px; color: var(--ink-faint); margin-top: 14px; }
+  .msg { margin-top: 14px; font-size: 14px; color: var(--accent); font-weight: 600; display: none; }
+  .platforms { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); margin-top: 44px; }
+  section.feature { padding: 84px 0; border-top: 1px solid var(--line); }
+  .feature-head { text-align: center; max-width: 640px; margin: 0 auto 54px; }
+  .feature-head h2 { font-family: var(--display); font-weight: 400; font-size: clamp(1.9rem, 4vw, 2.9rem); letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 16px; }
+  .feature-head h2 em { font-style: italic; color: var(--accent); }
+  .feature-head p { color: var(--ink-soft); font-size: 1.08rem; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 28px; box-shadow: var(--shadow); }
+  .card h3 { font-family: var(--sans); font-weight: 600; font-size: 1.12rem; margin-bottom: 8px; }
+  .card p { color: var(--ink-soft); font-size: 0.95rem; margin-bottom: 20px; }
+  .readiness { display: flex; align-items: center; gap: 20px; }
+  .ring { width: 92px; height: 92px; flex-shrink: 0; }
+  .ring .prog { stroke-dasharray: 264; stroke-dashoffset: 264; transition: stroke-dashoffset 1.1s cubic-bezier(.16,1,.3,1); }
+  .in .ring .prog { stroke-dashoffset: 71; }
+  .ring-score { font-family: var(--display); font-size: 2rem; font-weight: 500; line-height: 1; }
+  .ring-verdict { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .ring-sub { font-size: 13px; color: var(--ink-faint); margin-top: 4px; }
+  .rows { display: flex; flex-direction: column; gap: 12px; }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .row .ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-size: 16px; flex-shrink: 0; }
+  .row .nm { flex: 1; font-size: 14px; font-weight: 500; }
+  .row .vl { font-family: var(--mono); font-size: 13px; color: var(--ink-soft); }
+  .row .dl { font-family: var(--mono); font-size: 12px; padding: 2px 8px; border-radius: 6px; }
+  .up { background: var(--accent-soft); color: var(--accent); }
+  .down { background: var(--amber-soft); color: var(--amber); }
+  .insight { grid-column: 1 / -1; background: linear-gradient(150deg, var(--night), var(--night-2)); color: #eef2ef; border: 1px solid var(--line); }
+  .insight .tag { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mint); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .insight .tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px rgba(125,211,168,0.25); }
+  .insight .big { font-family: var(--display); font-weight: 400; font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.25; letter-spacing: -0.01em; margin-bottom: 18px; }
+  .insight .big strong { color: var(--mint); font-weight: 500; }
+  .insight .sources-line { font-family: var(--mono); font-size: 12px; color: #9aa6a0; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .step { text-align: center; }
+  .step-num { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-bottom: 12px; letter-spacing: 0.08em; }
+  .step h3 { font-weight: 600; font-size: 1.08rem; margin-bottom: 8px; }
+  .step p { color: var(--ink-soft); font-size: 0.94rem; }
+  .final { text-align: center; padding: 96px 0; border-top: 1px solid var(--line); }
+  .final h2 { font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -0.02em; margin-bottom: 28px; }
+  .final h2 em { font-style: italic; color: var(--accent); }
+  footer { padding: 40px 0; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--ink-faint); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+  /* Scroll-reveal */
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr; gap: 30px; } form { flex-direction: column; } }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .ring .prog { transition: none; stroke-dashoffset: 71; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="logo">Synth<span>esis</span></div>
+    <a href="#join" class="nav-cta">Get early access</a>
+  </nav>
+
+  <header class="hero">
+    <div class="eyebrow reveal">For people who track everything</div>
+    <h1 class="reveal" style="transition-delay:.07s">Your health data,<br><em>beautifully connected.</em></h1>
+    <p class="hero-sub reveal" style="transition-delay:.14s">Whoop, Oura, Strava, your food log — automatically synthesized into one thing that matters: what to actually do today.</p>
+    <div class="capture reveal" id="join" style="transition-delay:.21s">
+      <form id="waitlist" onsubmit="return fakeSubmit(event,'waitlist','msg')">
+        <input type="email" id="email" placeholder="you@email.com" required>
+        <button type="submit">Get early access &rarr;</button>
+      </form>
+      <p class="msg" id="msg">You're on the list — we'll be in touch soon.</p>
+      <p class="capture-note">Recruiting a small test group. Got multiple devices? You're exactly who we want.</p>
+    </div>
+    <div class="platforms reveal" style="transition-delay:.28s">One layer across every device you own</div>
+  </header>
+
+  <section class="feature">
+    <div class="feature-head reveal">
+      <h2>Five apps. <em>One answer.</em></h2>
+      <p>Your devices each see a sliver. We read across all of them — and tell you what it means together.</p>
+    </div>
+    <div class="grid">
+      <div class="card reveal">
+        <h3>Today's readiness</h3>
+        <p>One score, drawn from everything — not just one wristband's opinion.</p>
+        <div class="readiness">
+          <svg class="ring" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="#242a2e" stroke-width="9"/>
+            <circle class="prog" cx="50" cy="50" r="42" fill="none" stroke="#1f7a52" stroke-width="9" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+          </svg>
+          <div class="ring-label">
+            <div class="ring-score">73</div>
+            <div class="ring-verdict">Train, but ease off</div>
+            <div class="ring-sub">Recovery solid · sleep short</div>
+          </div>
+        </div>
+      </div>
+      <div class="card reveal" style="transition-delay:.1s">
+        <h3>This week, across sources</h3>
+        <p>Recovery, training, and intake — side by side, finally.</p>
+        <div class="rows">
+          <div class="row"><div class="ic" style="background:var(--accent-soft)">&#128154;</div><div class="nm">HRV (Whoop)</div><div class="vl">48 ms</div><div class="dl down">&minus;12%</div></div>
+          <div class="row"><div class="ic" style="background:var(--blue-soft)">&#128564;</div><div class="nm">Sleep (Oura)</div><div class="vl">6h 18m</div><div class="dl down">&minus;1h</div></div>
+          <div class="row"><div class="ic" style="background:var(--amber-soft)">&#127939;</div><div class="nm">Load (Strava)</div><div class="vl">High</div><div class="dl up">+22%</div></div>
+          <div class="row"><div class="ic" style="background:var(--accent-soft)">&#127859;</div><div class="nm">Protein</div><div class="vl">98 g</div><div class="dl down">under</div></div>
+        </div>
+      </div>
+      <div class="card insight reveal" style="transition-delay:.15s">
+        <div class="tag">Today's call</div>
+        <div class="big">You trained hard three days running while sleep dropped an hour and protein ran low. <strong>Take today easy and aim for 140g protein</strong> — you're trending toward overreaching, not gains.</div>
+        <div class="sources-line">// synthesized from Whoop &middot; Oura &middot; Strava &middot; nutrition</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="feature-head reveal">
+      <h2>Stop reading five apps. <em>Read one sentence.</em></h2>
+      <p>The whole point is that you don't have to open anything to get the value.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><div class="step-num">01 / CONNECT</div><h3>Link what you already use</h3><p>Connect your wearables and apps once. Everything flows into one place.</p></div>
+      <div class="step reveal" style="transition-delay:.1s"><div class="step-num">02 / SYNTHESIZE</div><h3>We read across it all</h3><p>The signals no single app sees together, connected into one picture.</p></div>
+      <div class="step reveal" style="transition-delay:.2s"><div class="step-num">03 / DECIDE</div><h3>Get the call, delivered</h3><p>A clear daily read and weekly summary — pushed to you, not buried in a dashboard.</p></div>
+    </div>
+  </section>
+
+  <section class="final">
+    <h2 class="reveal">Your devices know everything.<br><em>Make them talk.</em></h2>
+    <div class="capture reveal" style="transition-delay:.1s">
+      <form id="waitlist2" onsubmit="return fakeSubmit(event,'waitlist2','msg2')">
+        <input type="email" id="email2" placeholder="you@email.com" required>
+        <button type="submit">Get early access &rarr;</button>
+      </form>
+      <p class="msg" id="msg2">You're on the list — we'll be in touch soon.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>&copy; 2026 &middot; built for people with too many devices</span>
+    <span>not medical advice &middot; general wellness use only</span>
+  </footer>
+</div>
+<script>
+  // Form success state (demo only — stores nothing)
+  function fakeSubmit(e, formId, msgId){
+    e.preventDefault();
+    document.getElementById(formId).style.display = 'none';
+    document.getElementById(msgId).style.display = 'block';
+    return false;
+  }
+
+  // Scroll-reveal (mimics the Framer Motion animations in the real app)
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, { threshold: 0.2 });
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+</script>
+</body>
+</html>
